@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 9th Monthsary, Love</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        ice: '#F4F8FD',
+                        mist: '#E3EFFC',
+                        skysoft: '#BFD9F7',
+                        cornflower: '#5C95E8',
+                        sapphire: '#2554A3',
+                        navydeep: '#102549',
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'sway': 'sway 5s ease-in-out infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        sway: {
+                            '0%, 100%': { transform: 'rotate(-2deg)' },
+                            '50%': { transform: 'rotate(2deg)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.85', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.03)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(24px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle animations and glassmorphism enhancements */
+        body {
+            background: linear-gradient(180deg, #F8FBFF 0%, #EBF3FC 50%, #F4F8FD 100%);
+            color: #102549;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(191, 217, 247, 0.75);
+            box-shadow: 0 12px 36px -8px rgba(37, 84, 163, 0.08);
+        }
+
+        .glass-card-blue {
+            background: linear-gradient(135deg, rgba(37, 84, 163, 0.94) 0%, rgba(16, 37, 73, 0.97) 100%);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(191, 217, 247, 0.35);
+            box-shadow: 0 16px 40px -10px rgba(16, 37, 73, 0.25);
+        }
+
+        /* Envelope Styling & Flap Transition */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.4s;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        .letter-paper {
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Tulip Bloom Transition */
+        .tulip-petal-left {
+            transform-origin: 50% 85%;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tulip-petal-right {
+            transform-origin: 50% 85%;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tulip-card.bloomed .tulip-petal-left {
+            transform: rotate(-14deg) translateX(-2px);
+        }
+        .tulip-card.bloomed .tulip-petal-right {
+            transform: rotate(14deg) translateX(2px);
+        }
+        .tulip-card.bloomed {
+            border-color: #5C95E8;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 16px 32px -6px rgba(37, 84, 163, 0.16);
+        }
+
+        /* Floating Petals Canvas */
+        #petal-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F8FD;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BFD9F7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5C95E8;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-skysoft selection:text-navydeep relative min-h-screen">
+
+    <!-- Floating Tulip Petals Canvas -->
+    <canvas id="petal-canvas"></canvas>
+
+    <!-- Subtle Decorative Background Glows -->
+    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-skysoft/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[28rem] h-[28rem] bg-cornflower/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
+
+    <!-- Top Minimalist Header -->
+    <header class="w-full py-5 px-6 flex justify-between items-center max-w-5xl mx-auto relative z-10">
+        <div class="flex items-center space-x-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-sapphire animate-pulse"></span>
+            <span class="font-serif italic text-lg text-sapphire tracking-wide">Nine Months of Us</span>
+        </div>
+        <button id="ambient-sound-btn" onclick="toggleOpmMelody()" class="text-xs sm:text-sm px-3.5 py-1.5 rounded-full glass-card text-sapphire hover:bg-white transition flex items-center gap-1.5 cursor-pointer shadow-sm" title="Play Can't Help Falling in Love music box melody">
+            <span id="sound-icon" class="text-sm leading-none">♪</span>
+            <span id="sound-label" class="font-medium">Can't Help Falling in Love</span>
+        </button>
+    </header>
+
+    <!-- HERO / LANDING SECTION -->
+    <main class="max-w-4xl mx-auto px-5 sm:px-8 pt-6 pb-24 relative z-10">
+        <section id="hero-section" class="min-h-[82vh] flex flex-col items-center justify-center text-center animate-fade-in-up">
+            
+            <!-- Custom SVG Bouquet of Blue & White Tulips -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 mb-6 flex items-center justify-center animate-float-slow">
+                <div class="absolute inset-4 bg-white/80 rounded-full blur-xl"></div>
+                <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Decorative Ribbon / Circle Halo -->
+                    <circle cx="120" cy="120" r="102" stroke="#BFD9F7" stroke-width="1.2" stroke-dasharray="4 4"/>
+                    <circle cx="120" cy="120" r="94" stroke="#E3EFFC" stroke-width="1"/>
+
+                    <!-- Stems -->
+                    <path d="M120 205 C120 175, 120 140, 120 105" stroke="#4E856B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M120 205 C105 175, 88 150, 78 122" stroke="#5A9679" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M120 205 C135 175, 152 150, 162 122" stroke="#5A9679" stroke-width="3.5" stroke-linecap="round"/>
+
+                    <!-- Leaves -->
+                    <path d="M119 185 C92 175, 76 152, 85 132 C100 145, 114 165, 119 185 Z" fill="#6BA688"/>
+                    <path d="M121 180 C148 170, 164 148, 155 128 C140 142, 126 162, 121 180 Z" fill="#5A9679"/>
+                    <path d="M118 195 C102 192, 92 178, 98 164 C108 172, 115 184, 118 195 Z" fill="#82B99D"/>
+
+                    <!-- Left White Tulip -->
+                    <g transform="translate(78, 122) rotate(-18)">
+                        <path d="M0 0 C-18 -2, -22 -28, -10 -44 C-4 -34, -2 -20, 0 0 Z" fill="#F4F8FD" stroke="#BFD9F7" stroke-width="1.2"/>
+                        <path d="M0 0 C18 -2, 22 -28, 10 -44 C4 -34, 2 -20, 0 0 Z" fill="#E3EFFC" stroke="#BFD9F7" stroke-width="1.2"/>
+                        <path d="M0 0 C-12 -5, -10 -34, 0 -48 C10 -34, 12 -5, 0 0 Z" fill="#FFFFFF" stroke="#BFD9F7" stroke-width="1.2"/>
+                    </g>
+
+                    <!-- Right White Tulip -->
+                    <g transform="translate(162, 122) rotate(18)">
+                        <path d="M0 0 C-18 -2, -22 -28, -10 -44 C-4 -34, -2 -20, 0 0 Z" fill="#E3EFFC" stroke="#BFD9F7" stroke-width="1.2"/>
+                        <path d="M0 0 C18 -2, 22 -28, 10 -44 C4 -34, 2 -20, 0 0 Z" fill="#F4F8FD" stroke="#BFD9F7" stroke-width="1.2"/>
+                        <path d="M0 0 C-12 -5, -10 -34, 0 -48 C10 -34, 12 -5, 0 0 Z" fill="#FFFFFF" stroke="#BFD9F7" stroke-width="1.2"/>
+                    </g>
+
+                    <!-- Center Royal Blue Tulip -->
+                    <g transform="translate(120, 106)">
+                        <path d="M0 0 C-22 -3, -26 -34, -12 -54 C-5 -42, -2 -24, 0 0 Z" fill="#2554A3"/>
+                        <path d="M0 0 C22 -3, 26 -34, 12 -54 C5 -42, 2 -24, 0 0 Z" fill="#1D4487"/>
+                        <path d="M0 0 C-15 -6, -12 -42, 0 -58 C12 -42, 15 -6, 0 0 Z" fill="#5C95E8"/>
+                        <!-- Subtle highlight -->
+                        <path d="M-3 -14 C-5 -28, -3 -40, 0 -50" stroke="#BFD9F7" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                    </g>
+
+                    <!-- Delicate Ribbon Bow at Base -->
+                    <path d="M120 192 C108 184, 96 190, 104 198 C110 202, 117 196, 120 192 Z" fill="#5C95E8"/>
+                    <path d="M120 192 C132 184, 144 190, 136 198 C130 202, 123 196, 120 192 Z" fill="#2554A3"/>
+                    <path d="M118 194 L110 212 M122 194 L130 212" stroke="#5C95E8" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <span class="uppercase tracking-[0.25em] text-xs sm:text-sm text-sapphire font-medium mb-3">
+                9 Months Together
+            </span>
+
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold text-navydeep leading-tight mb-5">
+                Happy 9th Monthsary, <span class="italic text-sapphire">Love.</span>
+            </h1>
+
+            <p class="text-navydeep/80 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-9 font-light">
+                Nine months with you. Even when things get heavy, there's nowhere else I'd rather be.
+            </p>
+
+            <button onclick="openGiftExperience()" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-sapphire text-white font-medium text-base sm:text-lg shadow-lg shadow-sapphire/25 hover:bg-navydeep transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
+                <span>Open Your Letter</span>
+                <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-y-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </button>
+        </section>
+
+        <!-- MAIN CONTENT REVEAL (Hidden until clicked or scrolled) -->
+        <div id="gift-content" class="space-y-24 pt-8 transition-opacity duration-1000">
+
+            <!-- SECTION 2: INTERACTIVE ENVELOPE & HEARTFELT LETTER -->
+            <section id="letter-section" class="scroll-mt-12">
+                <div class="text-center mb-10">
+                    <span class="text-xs uppercase tracking-[0.2em] text-cornflower font-semibold">Just For You</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-navydeep mt-1">For You, Love</h2>
+                </div>
+
+                <!-- Interactive Envelope Container -->
+                <div id="envelope-container" class="max-w-2xl mx-auto">
+                    
+                    <!-- Closed Envelope Prompt Card (Transforms when clicked) -->
+                    <div id="envelope-closed" onclick="toggleEnvelope(true)" class="envelope-wrapper cursor-pointer group mx-auto max-w-lg">
+                        <div class="relative bg-white rounded-3xl p-8 sm:p-12 border-2 border-skysoft shadow-xl shadow-sapphire/10 text-center overflow-hidden transition-all duration-500 group-hover:shadow-2xl group-hover:border-cornflower">
+                            <!-- Top decorative envelope triangle lines -->
+                            <div class="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-mist/80 to-transparent pointer-events-none"></div>
+                            <svg class="w-full h-24 absolute top-0 left-0 text-skysoft/60 pointer-events-none" viewBox="0 0 400 100" preserveAspectRatio="none">
+                                <path d="M0 0 L200 85 L400 0" fill="none" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+
+                            <!-- Wax Seal Button -->
+                            <div class="relative z-10 mt-6 mb-5 inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-cornflower to-sapphire text-white shadow-lg shadow-sapphire/30 group-hover:scale-105 transition-transform duration-300">
+                                <!-- Mini Tulip Seal Icon -->
+                                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2C9.5 4.5 8 7.5 8 10.5C8 12.8 9.8 14.5 12 14.5C14.2 14.5 16 12.8 16 10.5C16 7.5 14.5 4.5 12 2ZM7 7C5.8 8.5 5 10.2 5 11.8C5 14.2 7.2 16 10 16H11V21C11 21.6 11.4 22 12 22C12.6 22 13 21.6 13 21V16H14C16.8 16 19 14.2 19 11.8C19 10.2 18.2 8.5 17 7C16.8 9.2 15.8 11.2 14.2 12.5C13.6 13 12.8 13.3 12 13.3C11.2 13.3 10.4 13 9.8 12.5C8.2 11.2 7.2 9.2 7 7Z"/>
+                                </svg>
+                            </div>
+
+                            <h3 class="font-serif text-2xl sm:text-3xl text-navydeep font-semibold mb-2">For You, Love</h3>
+                            <p class="text-sm text-sapphire/80 mb-5">Tap the seal to read</p>
+                            
+                            <span class="inline-block text-xs font-medium uppercase tracking-widest text-cornflower bg-ice px-4 py-1.5 rounded-full border border-skysoft">
+                                Tap to Open
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Opened Letter Card -->
+                    <div id="letter-opened" class="hidden glass-card rounded-3xl p-7 sm:p-12 md:p-14 relative overflow-hidden transition-all duration-700">
+                        <!-- Subtle Top Blue Accent Bar -->
+                        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-skysoft via-cornflower to-sapphire"></div>
+
+                        <!-- Watermark Tulip in Corner -->
+                        <svg class="w-36 h-36 absolute -bottom-6 -right-6 text-skysoft/25 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+                            <path d="M50 10 C35 25, 30 45, 50 65 C70 45, 65 25, 50 10 Z"/>
+                            <path d="M30 25 C20 40, 25 60, 48 68 C40 50, 35 35, 30 25 Z"/>
+                            <path d="M70 25 C80 40, 75 60, 52 68 C60 50, 65 35, 70 25 Z"/>
+                        </svg>
+
+                        <div class="flex justify-between items-center border-b border-skysoft/60 pb-5 mb-7">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-cornflower font-semibold">9th Monthsary</p>
+                                <h3 class="font-serif text-2xl sm:text-3xl italic text-navydeep mt-0.5">Hey Love,</h3>
+                            </div>
+                            <button onclick="toggleEnvelope(false)" class="text-xs text-sapphire/70 hover:text-sapphire underline cursor-pointer">
+                                Fold Letter
+                            </button>
+                        </div>
+
+                        <div class="space-y-5 text-navydeep/90 text-base sm:text-lg leading-relaxed font-normal">
+                            <p>
+                                Happy 9th monthsary. Honestly, I know things haven't been easy for us lately. We've had our rough days, misunderstandings, and moments where everything just felt heavy.
+                            </p>
+
+                            <p class="p-4 sm:p-5 rounded-2xl bg-ice/90 border-l-4 border-sapphire font-serif italic text-xl sm:text-2xl text-navydeep leading-snug">
+                                “I wanted to make this little corner for you just to remind you of one thing: I'm not going anywhere. No matter how hard things get or what we have to figure out, we're getting through it together.”
+                            </p>
+
+                            <p>
+                                Loving you isn't just about the easy days—it's about choosing to stay, listen, and hold on even when things are tough. You mean everything to me, and I'm always in your corner.
+                            </p>
+
+                            <p>
+                                Thank you for sticking with me, for your patience, and for still being my favorite part of every day. Here's to us, and to better days ahead.
+                            </p>
+                        </div>
+
+                        <div class="mt-9 pt-6 border-t border-skysoft/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="font-serif italic text-xl text-sapphire">Always yours,</p>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-sapphire bg-mist/70 px-4 py-2 rounded-full self-start sm:self-auto">
+                                <span>💙</span>
+                                <span>9 Months &amp; Counting</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: GARDEN OF PROMISES (INTERACTIVE BLUE & WHITE TULIPS) -->
+            <section id="garden-section" class="scroll-mt-12">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="text-xs uppercase tracking-[0.2em] text-cornflower font-semibold">Pick A Tulip</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-navydeep mt-1 mb-3">Little Reminders for You</h2>
+                    <p class="text-sm sm:text-base text-navydeep/75">
+                        Tap each blue and white tulip to open a small note I wanted you to have.
+                    </p>
+                </div>
+
+                <!-- 6 Interactive Tulip Cards -->
+                <div id="tulip-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <!-- Cards populated cleanly via JavaScript for interactivity & state -->
+                </div>
+            </section>
+
+            <!-- SECTION 4: 9 MONTHS MILESTONE KEEPSAKE & VIRTUAL HUG -->
+            <section id="keepsake-section" class="scroll-mt-12">
+                <div class="glass-card-blue rounded-3xl p-8 sm:p-12 text-white text-center relative overflow-hidden">
+                    <!-- Subtle decorative rings -->
+                    <div class="absolute -top-20 -left-20 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full border border-white/10 pointer-events-none"></div>
+
+                    <span class="text-xs uppercase tracking-[0.25em] text-skysoft font-medium">9 Months of Us</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold mt-2 mb-8">Through the good days and the hard ones.</h2>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto mb-10">
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/15">
+                            <div class="font-serif text-3xl sm:text-5xl font-bold text-white">9</div>
+                            <div class="text-xs sm:text-sm text-skysoft mt-1">Months</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/15">
+                            <div class="font-serif text-3xl sm:text-5xl font-bold text-white">270+</div>
+                            <div class="text-xs sm:text-sm text-skysoft mt-1">Days With You</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/15">
+                            <div class="font-serif text-3xl sm:text-5xl font-bold text-white">&infin;</div>
+                            <div class="text-xs sm:text-sm text-skysoft mt-1">On Your Side</div>
+                        </div>
+                    </div>
+
+                    <p class="text-skysoft/90 text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
+                        Whenever you need a reminder that we're okay and I'm right here, tap below.
+                    </p>
+
+                    <button onclick="sendWarmHug()" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-navydeep font-semibold text-sm sm:text-base shadow-xl hover:bg-ice transition-all duration-300 active:scale-95 cursor-pointer">
+                        <span>Want a Hug &amp; Shower of Tulips?</span>
+                        <span class="text-lg">🌷</span>
+                    </button>
+
+                    <!-- Dynamic Confirmation Toast inside Keepsake Card -->
+                    <div id="hug-confirmation" class="mt-6 min-h-[28px] transition-all duration-500 opacity-0 transform translate-y-2">
+                        <p class="inline-block bg-white/15 border border-white/25 text-white text-sm px-5 py-2 rounded-full">
+                            💙 Sending you the biggest hug right now, Love.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 px-4 text-xs sm:text-sm text-sapphire/70 relative z-10">
+        <p class="font-serif italic text-base text-sapphire mb-1">“We're getting through it together.”</p>
+        <p>Happy 9th Monthsary, Love</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 5. CUSTOM MUSIC BOX: "CAN'T HELP FALLING IN LOVE" - ELVIS PRESLEY
+        // ==========================================
+        let audioCtx = null;
+        let melodyTimeout = null;
+        let isPlaying = false;
+        let activeNodes = [];
+
+        // Note frequencies in Hz (Key of C Major + lower octave notes)
+        const notes = {
+            G3: 196.00, A3: 220.00, B3: 246.94,
+            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+            G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25
+        };
+
+        // Melody sequence: [Note, Duration in seconds]
+        // Adjusted to the relaxed ~66 BPM 6/8 waltz tempo of Elvis Presley's original
+        // "Wise men say, only fools rush in..."
+        const melody = [
+            ['C4', 1.8], ['G4', 1.8], ['C4', 2.4],
+            ['D4', 0.6], ['E4', 0.6], ['F4', 1.8], ['E4', 1.8], ['D4', 2.4],
+            ['G3', 1.8], ['A3', 1.2], ['B3', 1.2], ['C4', 1.2],
+            ['D4', 0.6], ['E4', 0.6], ['F4', 1.2], ['E4', 1.2], ['D4', 1.2], ['C4', 2.4]
+        ];
+
+        function playMelody() {
+            if (!isPlaying) return;
+
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            let currentTime = audioCtx.currentTime;
+            let totalDuration = 0;
+
+            melody.forEach(([note, duration]) => {
+                const freq = notes[note];
+                if (!freq) return;
+
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                // 'triangle' gives a soft, music-box/flute tone
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, currentTime);
+
+                // Smooth fade-out per note to prevent audio clicking
+                gainNode.gain.setValueAtTime(0.08, currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, currentTime + Math.max(0.06, duration - 0.05));
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(currentTime);
+                osc.stop(currentTime + duration);
+                activeNodes.push(osc);
+
+                currentTime += duration;
+                totalDuration += duration;
+            });
+
+            // Loop the phrase seamlessly while toggled on
+            melodyTimeout = setTimeout(() => {
+                if (isPlaying) {
+                    playMelody();
+                }
+            }, totalDuration * 1000);
+        }
+
+        function stopAllNotes() {
+            clearTimeout(melodyTimeout);
+            activeNodes.forEach(node => {
+                try { node.stop(); } catch (e) {}
+            });
+            activeNodes = [];
+        }
+
+        function toggleOpmMelody() {
+            const btn = document.getElementById('ambient-sound-btn');
+            const label = document.getElementById('sound-label');
+            const icon = document.getElementById('sound-icon');
+
+            if (!isPlaying) {
+                isPlaying = true;
+                icon.textContent = '♫';
+                label.textContent = "Playing: Can't Help Falling in Love";
+                btn.classList.add('animate-pulse-soft', 'bg-white', 'border-cornflower');
+                playMelody();
+            } else {
+                isPlaying = false;
+                icon.textContent = '♪';
+                label.textContent = "Can't Help Falling in Love";
+                btn.classList.remove('animate-pulse-soft', 'bg-white', 'border-cornflower');
+                stopAllNotes();
+            }
+        }
+
+        // ==========================================
+        // 6. TULIP GARDEN, ENVELOPE & HUG INTERACTIONS
+        // ==========================================
+        const tulipPromises = [
+            {
+                title: 'Through Rough Days',
+                note: 'Even when we misunderstand each other or feel drained, I still want to talk it out and stay.',
+                style: 'blue'
+            },
+            {
+                title: 'No Matter What',
+                note: 'Whatever happens next, I want us to face it together instead of pulling apart.',
+                style: 'white'
+            },
+            {
+                title: 'In Your Corner',
+                note: 'You do not have to carry everything by yourself, Love. I am right here with you.',
+                style: 'blue'
+            },
+            {
+                title: 'Patience & Grace',
+                note: 'We are still learning each other every day, and I am patient with us.',
+                style: 'white'
+            },
+            {
+                title: 'Choosing You',
+                note: 'Nine months in, choosing you is still simple to me even when life gets loud.',
+                style: 'blue'
+            },
+            {
+                title: 'Better Days Ahead',
+                note: 'Hard seasons pass, and I cannot wait for more calm, happy days with you.',
+                style: 'white'
+            }
+        ];
+
+        function renderTulipGarden() {
+            const grid = document.getElementById('tulip-grid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+
+            tulipPromises.forEach((item, index) => {
+                const isBlue = item.style === 'blue';
+                const leftPetalFill = isBlue ? '#2554A3' : '#E3EFFC';
+                const rightPetalFill = isBlue ? '#1D4487' : '#F4F8FD';
+                const centerPetalFill = isBlue ? '#5C95E8' : '#FFFFFF';
+                const petalStroke = isBlue ? 'none' : '#BFD9F7';
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'tulip-card glass-card rounded-3xl p-6 text-left transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col justify-between min-h-[190px]';
+                card.setAttribute('aria-expanded', 'false');
+                card.onclick = () => toggleTulip(card);
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-widest text-cornflower font-semibold">Tulip #${index + 1}</span>
+                            <h3 class="font-serif text-2xl font-semibold text-navydeep mt-0.5">${item.title}</h3>
+                        </div>
+                        <svg class="w-11 h-12 shrink-0" viewBox="0 0 60 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 62 V34" stroke="#5A9679" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M29 52 C18 48, 15 39, 20 33 C25 38, 28 45, 29 52 Z" fill="#6BA688"/>
+                            <g class="tulip-petal-left">
+                                <path d="M30 35 C15 33, 12 13, 22 4 C26 12, 28 23, 30 35 Z" fill="${leftPetalFill}" stroke="${petalStroke}" stroke-width="1.2"/>
+                            </g>
+                            <g class="tulip-petal-right">
+                                <path d="M30 35 C45 33, 48 13, 38 4 C34 12, 32 23, 30 35 Z" fill="${rightPetalFill}" stroke="${petalStroke}" stroke-width="1.2"/>
+                            </g>
+                            <path d="M30 35 C20 31, 22 9, 30 2 C38 9, 40 31, 30 35 Z" fill="${centerPetalFill}" stroke="${petalStroke}" stroke-width="1.2"/>
+                        </svg>
+                    </div>
+                    <div class="mt-4">
+                        <p class="tulip-note hidden text-sm sm:text-base text-navydeep/85 leading-relaxed pt-3 border-t border-skysoft/70">
+                            ${item.note}
+                        </p>
+                        <span class="tulip-prompt inline-block text-xs font-medium text-sapphire/80 mt-2">
+                            Tap to bloom note
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleTulip(card) {
+            if (!card) return;
+            const isBloomed = card.classList.toggle('bloomed');
+            card.setAttribute('aria-expanded', String(isBloomed));
+
+            const noteEl = card.querySelector('.tulip-note');
+            const promptEl = card.querySelector('.tulip-prompt');
+
+            if (noteEl) {
+                noteEl.classList.toggle('hidden', !isBloomed);
+            }
+            if (promptEl) {
+                promptEl.textContent = isBloomed ? 'Tap to fold note' : 'Tap to bloom note';
+            }
+        }
+
+        function toggleEnvelope(open) {
+            const closedEnvelope = document.getElementById('envelope-closed');
+            const openedLetter = document.getElementById('letter-opened');
+            if (!closedEnvelope || !openedLetter) return;
+
+            if (open) {
+                closedEnvelope.classList.add('hidden');
+                openedLetter.classList.remove('hidden');
+                openedLetter.classList.add('animate-fade-in-up');
+            } else {
+                openedLetter.classList.add('hidden');
+                closedEnvelope.classList.remove('hidden');
+            }
+        }
+
+        function openGiftExperience() {
+            toggleEnvelope(true);
+            const letterSection = document.getElementById('letter-section');
+            if (letterSection) {
+                letterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ==========================================
+        // 7. FLOATING TULIP PETALS & WARM HUG BURST
+        // ==========================================
+        let petalCanvas = null;
+        let petalCtx = null;
+        let petals = [];
+        let petalAnimFrame = null;
+
+        function createPetal(burst = false) {
+            const width = petalCanvas ? petalCanvas.width : window.innerWidth;
+            const height = petalCanvas ? petalCanvas.height : window.innerHeight;
+            const palette = ['#2554A3', '#5C95E8', '#BFD9F7', '#FFFFFF'];
+
+            return {
+                x: Math.random() * width,
+                y: burst ? height * (0.35 + Math.random() * 0.45) : Math.random() * -height,
+                size: 7 + Math.random() * 8,
+                speedY: (burst ? 1.8 : 0.7) + Math.random() * 1.4,
+                speedX: -0.6 + Math.random() * 1.2,
+                swayOffset: Math.random() * Math.PI * 2,
+                swaySpeed: 0.015 + Math.random() * 0.02,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (-0.02 + Math.random() * 0.04),
+                color: palette[Math.floor(Math.random() * palette.length)],
+                alpha: 0.55 + Math.random() * 0.35
+            };
+        }
+
+        function resizePetalCanvas() {
+            if (!petalCanvas) return;
+            petalCanvas.width = window.innerWidth;
+            petalCanvas.height = window.innerHeight;
+        }
+
+        function initPetals() {
+            petalCanvas = document.getElementById('petal-canvas');
+            if (!petalCanvas) return;
+            petalCtx = petalCanvas.getContext('2d');
+            resizePetalCanvas();
+
+            petals = [];
+            const initialCount = window.innerWidth < 640 ? 18 : 30;
+            for (let i = 0; i < initialCount; i++) {
+                const p = createPetal(false);
+                p.y = Math.random() * petalCanvas.height;
+                petals.push(p);
+            }
+
+            window.addEventListener('resize', resizePetalCanvas);
+        }
+
+        function drawPetal(p) {
+            if (!petalCtx) return;
+            petalCtx.save();
+            petalCtx.translate(p.x, p.y);
+            petalCtx.rotate(p.rotation);
+            petalCtx.globalAlpha = p.alpha;
+
+            petalCtx.beginPath();
+            petalCtx.moveTo(0, -p.size);
+            petalCtx.bezierCurveTo(p.size * 0.9, -p.size * 0.4, p.size * 0.8, p.size * 0.8, 0, p.size);
+            petalCtx.bezierCurveTo(-p.size * 0.8, p.size * 0.8, -p.size * 0.9, -p.size * 0.4, 0, -p.size);
+            petalCtx.closePath();
+
+            petalCtx.fillStyle = p.color;
+            petalCtx.fill();
+
+            if (p.color === '#FFFFFF') {
+                petalCtx.strokeStyle = '#BFD9F7';
+                petalCtx.lineWidth = 0.8;
+                petalCtx.stroke();
+            }
+
+            petalCtx.restore();
+        }
+
+        function animatePetals() {
+            if (!petalCtx || !petalCanvas) return;
+
+            petalCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+
+            for (let i = 0; i < petals.length; i++) {
+                const p = petals[i];
+                p.swayOffset += p.swaySpeed;
+                p.x += p.speedX + Math.sin(p.swayOffset) * 0.55;
+                p.y += p.speedY;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y > petalCanvas.height + 24 || p.x < -30 || p.x > petalCanvas.width + 30) {
+                    petals[i] = createPetal(false);
+                    petals[i].y = -18;
+                }
+
+                drawPetal(p);
+            }
+
+            petalAnimFrame = requestAnimationFrame(animatePetals);
+        }
+
+        function sendWarmHug() {
+            const toast = document.getElementById('hug-confirmation');
+            if (toast) {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+            }
+
+            for (let i = 0; i < 24; i++) {
+                petals.push(createPetal(true));
+            }
+            if (petals.length > 85) {
+                petals.splice(0, petals.length - 85);
+            }
+        }
+
+        // Initialize on Load
+        window.onload = function() {
+            renderTulipGarden();
+            initPetals();
+            animatePetals();
+        };
+    </script>
+</body>
+</html>
